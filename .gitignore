@@ -1,0 +1,10 @@
+node_modules/
+.next/
+data/
+next-env.d.ts
+*.tsbuildinfo
+out/
+.next-pub/
+.env*
+grep.exe.stackdump
+.claude/settings.local.json

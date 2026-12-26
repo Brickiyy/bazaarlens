@@ -1,0 +1,71 @@
+# Keeps the public website's data fresh, for free, with no PC running.
+# Every ~5 minutes: restore the SQLite databases from the Actions cache, run the normal (read-only) pollers
+# for ~4 minutes, build the public data files and upload them to Supabase Storage, then save the databases.
+name: poll-and-publish
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: poll-and-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write # only for the keep-alive commit below
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      POLL_SECONDS: '20'
+      RAW_RETENTION_HOURS: '8'
+      THINNED_RETENTION_DAYS: '10'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restore databases
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: db-${{ github.run_id }}
+          restore-keys: db-
+
+      - name: Poll the Hypixel API (~4 min)
+        run: |
+          (timeout --signal=INT 240 npx tsx poller/index.ts || true) &
+          (timeout --signal=INT 240 npx tsx poller/ah.ts || true) &
+          wait
+
+      - name: Build and upload public data
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: npx tsx --conditions=react-server scripts/publish.ts
+
+      - name: Save databases
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: db-${{ github.run_id }}
+
+      # GitHub pauses scheduled workflows in repos with no commits for 60 days.
+      - name: Keep the schedule alive
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 45 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "keep-alive: scheduled data updates"
+            git push
+          fi

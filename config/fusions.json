@@ -1,0 +1,30 @@
+{
+  "_doc": [
+    "Shard fusion recipes for the Fusion tab. Edit freely; the page re-reads this file on every load.",
+    "Each recipe has two inputs (a, b) and an output. An input is either one shard ({ \"id\": \"SHARD_X\", \"qty\": 5 })",
+    "or a rule that matches several shards, e.g. { \"family\": \"Panda\", \"qty\": 5 } or { \"minRarity\": \"RARE\", \"qty\": 5 }.",
+    "Rules use rarity/family from the NEU repo (data/neu/shards.json); the page uses the cheapest matching shard.",
+    "Optional on a rule: \"rarity\" (exact), \"ids\" (explicit list), \"exclude\" (IDs to skip).",
+    "No public source lists exact fusion quantities, so the numbers below follow the wiki's general rule",
+    "(5 of a normal first input, 2 of a Reptile/Amphibian/Elemental, 1 Chameleon; Special Fusion gives 2).",
+    "Check each one in the Fusion Machine and set \"verified\": true once you have."
+  ],
+  "recipes": [
+    {
+      "name": "Pandarai from Mochibear + Glacite Walker",
+      "a": { "id": "SHARD_MOCHIBEAR", "qty": 5 },
+      "b": { "id": "SHARD_GLACITE_WALKER", "qty": 5 },
+      "out": { "id": "SHARD_PANDARAI", "qty": 2 },
+      "verified": false,
+      "note": "Told to you as 5 Glacite Walker + ? Mochibear -> 2 Pandarai. The Mochibear amount (5) is the wiki default; check it in game."
+    },
+    {
+      "name": "Pandarai (Special Fusion: Panda family + Rare or higher)",
+      "a": { "family": "Panda", "qty": 5 },
+      "b": { "minRarity": "RARE", "qty": 5 },
+      "out": { "id": "SHARD_PANDARAI", "qty": 2 },
+      "verified": false,
+      "note": "Rule from the Pandarai Shard wiki page. The Fusion Machine shows up to 3 possible outputs per pair; make sure Pandarai is one of them for the pair you use."
+    }
+  ]
+}

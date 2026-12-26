@@ -1,0 +1,36 @@
+{
+  "name": "bazaar-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only Hypixel SkyBlock Bazaar analysis dashboard. Reads the public API only.",
+  "scripts": {
+    "dev": "concurrently -k -n poller,ah,web -c cyan,yellow,magenta \"npm:poller\" \"npm:ah\" \"npm:web:dev\"",
+    "start": "concurrently -k -n poller,ah,web -c cyan,yellow,magenta \"npm:poller\" \"npm:ah\" \"npm:web:start\"",
+    "poller": "tsx poller/index.ts",
+    "ah": "tsx poller/ah.ts",
+    "neu:sync": "tsx scripts/neu-sync.ts",
+    "web:dev": "next dev",
+    "web:start": "next start",
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "next": "^15.5.28",
+    "prismarine-nbt": "^2.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^2.15.4",
+    "server-only": "^0.0.1",
+    "tar": "^7.5.22"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "concurrently": "^9.2.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
