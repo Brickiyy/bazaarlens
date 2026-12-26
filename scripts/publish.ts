@@ -47,7 +47,8 @@ async function upload(files: { file: string; bytes: Buffer }[]) {
       const res = await fetch(`${url}/storage/v1/object/${bucket}/${file}`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${key}`,
+          // legacy service_role keys are JWTs (eyJ...) and go in Authorization too; new sb_secret_ keys only in apikey
+          ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
           apikey: key,
           'Content-Type': 'application/gzip',
           'Cache-Control': 'max-age=60',
